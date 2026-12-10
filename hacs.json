@@ -1,0 +1,6 @@
+{
+  "name": "Light Brightness Temp Feature",
+  "filename": "light-brightness-temp-feature.js",
+  "render_readme": true,
+  "homeassistant": "2025.1.0"
+}
