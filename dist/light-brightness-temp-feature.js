@@ -13,7 +13,7 @@
  * https://github.com/Gessink/light-brightness-temp-feature
  */
 
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 const TAG = "light-brightness-temp";
 const EDITOR_TAG = `${TAG}-editor`;
 
@@ -364,7 +364,8 @@ class LightBrightnessTempFeature extends HTMLElement {
       button.appendChild(preview);
       button.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        this._expand(name);
+        // detail is 0 for a click made with Enter or Space.
+        this._expand(name, ev.detail === 0);
       });
 
       axis.append(slider, button);
@@ -432,12 +433,15 @@ class LightBrightnessTempFeature extends HTMLElement {
     }
   }
 
-  _expand(name) {
+  _expand(name, fromKeyboard) {
     if (this._expanded === name) return;
     this._expanded = name;
     this._render();
+    // Hand the focus on only to a keyboard user, who would otherwise lose it
+    // with the square that just folded away. After a tap or click the slider
+    // would get the browser's focus ring, a heavy border for nothing.
     const slider = this._els[name] && this._els[name].slider;
-    if (slider) requestAnimationFrame(() => slider.focus());
+    if (fromKeyboard && slider) requestAnimationFrame(() => slider.focus());
   }
 
   _valueChanged(name, ev) {
