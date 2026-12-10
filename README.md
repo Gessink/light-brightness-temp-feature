@@ -8,7 +8,7 @@ It works like the native [`light-color` feature][light-color] does for hue and s
 
 ## Installation
 
-HACS → three-dot menu → **Custom repositories** → `https://github.com/Gessink/light-brightness-temp-feature`, category **Dashboard**. Install and reload your browser.
+**Settings → Marketplace** → **Add from link** → `https://github.com/Gessink/light-brightness-temp-feature`, category **Dashboard**. Install and reload your browser. The Marketplace registers the resource itself. On Home Assistant 2026.10 or older the same works through HACS → three-dot menu → **Custom repositories**.
 
 Manually: copy `dist/light-brightness-temp-feature.js` to `<config>/www/` and add `/local/light-brightness-temp-feature.js` as a JavaScript module under **Settings → Dashboards → Resources**.
 
@@ -31,7 +31,7 @@ In the visual editor it is listed under the tile's features as **Light brightnes
 ## How it behaves
 
 - **Brightness** is the same slider as the native `light-brightness` feature: 1 to 100 %, filled in the tile's color. Folded, the square shows how far it is filled.
-- **Color temperature** is the same slider as the native `light-color-temp` feature: the light's own Kelvin range, warm to cool. Folded, the square shows the range with a mark where the light is.
+- **Color temperature** is the same slider as the native `light-color-temp` feature: the light's own Kelvin range, warm to cool. Folded, the square shows a slice of the gradient centred on where the light is, with a mark in the middle, the way the native hue square does.
 - The row starts on brightness. Your choice holds until the dashboard reloads.
 - **A light without color temperature**, a plain dimmer, gets the brightness slider on its own at full width.
 - **A light showing a color** rather than white has no mark on the color temperature slider. Picking a temperature switches it back to white.

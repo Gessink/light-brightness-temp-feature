@@ -13,7 +13,7 @@
  * https://github.com/Gessink/light-brightness-temp-feature
  */
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const TAG = "light-brightness-temp";
 const EDITOR_TAG = `${TAG}-editor`;
 
@@ -171,31 +171,42 @@ const STYLE = `
   .brightness .preview-fill:dir(rtl) {
     inset: 0 0 0 auto;
   }
-  /* Color temperature preview: the whole range, with a mark where the light is. */
+  /*
+   * Color temperature preview: like the native hue preview, a window onto a
+   * wider track that is shifted so the light's temperature sits in the middle,
+   * under the mark. Past either end of the range the end color continues.
+   * Without a temperature (off, or showing a color) the whole range is shown.
+   */
   .color-temp .preview {
-    background: linear-gradient(to right, var(--gradient));
+    background: linear-gradient(to right, var(--warm) 50%, var(--cool) 50%);
     opacity: var(--gradient-opacity, 1);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
   }
   .color-temp .preview:dir(rtl) {
-    background: linear-gradient(to left, var(--gradient));
+    transform: scaleX(-1);
+  }
+  .color-temp .preview-track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 600%;
+    left: calc(50% - var(--mark, 0.5) * 600%);
+    background: linear-gradient(to right, var(--gradient));
+  }
+  .color-temp .preview:not(.marked) .preview-track {
+    width: 100%;
+    left: 0;
   }
   .color-temp .preview-mark {
     position: absolute;
     top: 25%;
     bottom: 25%;
-    left: calc(var(--mark, 0.5) * 100%);
+    left: 50%;
     width: 4px;
     margin-left: -2px;
     border-radius: 2px;
     background: #fff;
     box-shadow: 0 0 2px rgba(0, 0, 0, 0.4);
-  }
-  .color-temp .preview-mark:dir(rtl) {
-    left: auto;
-    right: calc(var(--mark, 0.5) * 100%);
-    margin-left: 0;
-    margin-right: -2px;
   }
   .color-temp .preview:not(.marked) .preview-mark {
     display: none;
@@ -345,9 +356,11 @@ class LightBrightnessTempFeature extends HTMLElement {
       const button = document.createElement("ha-control-button");
       const preview = document.createElement("div");
       preview.className = "preview";
-      const inner = document.createElement("div");
-      inner.className = name === "brightness" ? "preview-fill" : "preview-mark";
-      preview.appendChild(inner);
+      for (const part of name === "brightness" ? ["preview-fill"] : ["preview-track", "preview-mark"]) {
+        const inner = document.createElement("div");
+        inner.className = part;
+        preview.appendChild(inner);
+      }
       button.appendChild(preview);
       button.addEventListener("click", (ev) => {
         ev.stopPropagation();
@@ -401,6 +414,8 @@ class LightBrightnessTempFeature extends HTMLElement {
         const value = kelvin != null ? clamp(kelvin, min, max) : undefined;
         const label = this._localize("ui.card.light.color_temperature", "Color temperature");
         axis.style.setProperty("--gradient", temperatureGradient(min, max));
+        axis.style.setProperty("--warm", rgb2hex(temperature2rgb(min)));
+        axis.style.setProperty("--cool", rgb2hex(temperature2rgb(max)));
         setProps(slider, {
           min,
           max,
