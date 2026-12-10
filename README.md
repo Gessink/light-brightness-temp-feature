@@ -30,8 +30,8 @@ In the visual editor it is listed under the tile's features as **Light brightnes
 
 ## How it behaves
 
-- **Brightness** is the same slider as the native `light-brightness` feature: 1 to 100 %, filled in the tile's color. Folded, the square shows how far it is filled.
-- **Color temperature** is the same slider as the native `light-color-temp` feature: the light's own Kelvin range, warm to cool. Folded, the square shows a slice of the gradient centred on where the light is, with a mark in the middle, the way the native hue square does.
+- **Brightness** is the same slider as the native `light-brightness` feature: 1 to 100 %, filled in the tile's color. Folded, the square shows how far it is filled, under a brightness icon.
+- **Color temperature** is the same slider as the native `light-color-temp` feature: the light's own Kelvin range, warm to cool. Folded, the square shows a slice of the gradient centred on where the light is, the way the native hue square does, under a thermometer icon.
 - The row starts on brightness. Your choice holds until the dashboard reloads.
 - **A light without color temperature**, a plain dimmer, gets the brightness slider on its own at full width.
 - **A light showing a color** rather than white has no mark on the color temperature slider. Picking a temperature switches it back to white.

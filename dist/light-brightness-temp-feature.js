@@ -13,7 +13,7 @@
  * https://github.com/Gessink/light-brightness-temp-feature
  */
 
-const VERSION = "0.1.2";
+const VERSION = "0.2.0";
 const TAG = "light-brightness-temp";
 const EDITOR_TAG = `${TAG}-editor`;
 
@@ -29,6 +29,18 @@ const DEFAULT_MAX_KELVIN = 6500;
 const BRIGHTNESS_MODES = ["brightness", "color_temp", "hs", "xy", "rgb", "rgbw", "rgbww", "white"];
 
 const UNAVAILABLE = "unavailable";
+
+// Shown in the folded square, so it says which control it unfolds:
+// mdi:brightness-6 and mdi:thermometer.
+const ICONS = {
+  brightness:
+    "M12,18V6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,15.31L23.31,12L20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31Z",
+  color_temp: "M15 13V5A3 3 0 0 0 9 5V13A5 5 0 1 0 15 13M12 4A1 1 0 0 1 13 5V8H11V5A1 1 0 0 1 12 4Z",
+};
+
+function iconSvg(path) {
+  return `<svg class="preview-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
+}
 
 /* ------------------------------------------------------------------ *
  * Light helpers
@@ -174,7 +186,7 @@ const STYLE = `
   /*
    * Color temperature preview: like the native hue preview, a window onto a
    * wider track that is shifted so the light's temperature sits in the middle,
-   * under the mark. Past either end of the range the end color continues.
+   * under the icon. Past either end of the range the end color continues.
    * Without a temperature (off, or showing a color) the whole range is shown.
    */
   .color-temp .preview {
@@ -197,19 +209,19 @@ const STYLE = `
     width: 100%;
     left: 0;
   }
-  .color-temp .preview-mark {
+  .preview-icon {
     position: absolute;
-    top: 25%;
-    bottom: 25%;
+    top: 50%;
     left: 50%;
-    width: 4px;
-    margin-left: -2px;
-    border-radius: 2px;
-    background: #fff;
-    box-shadow: 0 0 2px rgba(0, 0, 0, 0.4);
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    fill: var(--primary-text-color);
   }
-  .color-temp .preview:not(.marked) .preview-mark {
-    display: none;
+  /* The gradient is the same light colors in every theme, so a fixed dark
+     icon reads on it in light and dark mode alike. */
+  .color-temp .preview-icon {
+    fill: rgba(0, 0, 0, 0.6);
   }
   .inactive .color-temp {
     filter: saturate(0.5);
@@ -356,11 +368,10 @@ class LightBrightnessTempFeature extends HTMLElement {
       const button = document.createElement("ha-control-button");
       const preview = document.createElement("div");
       preview.className = "preview";
-      for (const part of name === "brightness" ? ["preview-fill"] : ["preview-track", "preview-mark"]) {
-        const inner = document.createElement("div");
-        inner.className = part;
-        preview.appendChild(inner);
-      }
+      const inner = document.createElement("div");
+      inner.className = name === "brightness" ? "preview-fill" : "preview-track";
+      preview.appendChild(inner);
+      preview.insertAdjacentHTML("beforeend", iconSvg(ICONS[name]));
       button.appendChild(preview);
       button.addEventListener("click", (ev) => {
         ev.stopPropagation();
